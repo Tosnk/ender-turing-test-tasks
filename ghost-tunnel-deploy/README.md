@@ -9,10 +9,6 @@ provider, with no public SSH access: administration happens only through a tunne
 > (AWS, GCP, Azure, Hetzner, etc) with no public SSH access, only through tunnels
 > (any provider/app)
 
-## Status
-
-Approach under discussion. Nothing is implemented or deployed yet.
-
 ## Scope
 
 In scope, because the task asks for it:
@@ -70,6 +66,16 @@ ssh -o ProxyCommand="cloudflared access ssh --hostname %h" ops@ssh.example.com
 ```
 
 Cloudflare Access opens a browser login (one-time code to an allowed email).
+
+## Check that nothing is open
+
+Use the IPs that `deploy.sh` prints:
+
+```bash
+nmap -Pn -p 22,80,443,2368,3306 <server_ipv4>      # all "filtered"
+nmap -6 -Pn -p 22,80,443,2368,3306 <server_ipv6>   # all "filtered"
+ssh -o ConnectTimeout=10 ops@<server_ipv4>         # times out
+```
 
 ## Teardown
 
