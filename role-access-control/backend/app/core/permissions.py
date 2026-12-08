@@ -26,7 +26,7 @@ class Permission(StrEnum):
 # self-delete only need an authenticated, active user.
 ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
     Role.admin: frozenset(Permission),
-    Role.manager: frozenset(),
+    Role.manager: frozenset({Permission.users_read, Permission.metrics_read}),
     Role.member: frozenset(),
 }
 

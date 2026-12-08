@@ -191,6 +191,7 @@ def update_user(
     *,
     session: SessionDep,
     user_id: uuid.UUID,
+    current_user: CurrentUser,
     user_in: UserUpdate,
 ) -> Any:
     """
@@ -203,6 +204,17 @@ def update_user(
             status_code=404,
             detail="The user with this id does not exist in the system",
         )
+    if db_user.id == current_user.id and is_self_protected(current_user):
+        changes_role = user_in.role is not None and user_in.role != current_user.role
+        changes_active = (
+            user_in.is_active is not None
+            and user_in.is_active != current_user.is_active
+        )
+        if changes_role or changes_active:
+            raise HTTPException(
+                status_code=403,
+                detail="Admins cannot change their own role or active status",
+            )
     if user_in.email:
         existing_user = crud.get_user_by_email(session=session, email=user_in.email)
         if existing_user and existing_user.id != user_id:

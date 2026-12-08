@@ -115,6 +115,14 @@ class ItemsPublic(SQLModel):
     count: int
 
 
+# Read-only user counts for the metrics page
+class MetricsPublic(SQLModel):
+    total: int
+    active: int
+    inactive: int
+    by_role: dict[Role, int]
+
+
 # Generic message
 class Message(SQLModel):
     message: str
