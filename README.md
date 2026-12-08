@@ -9,6 +9,11 @@ verification notes.
 | [`ghost-tunnel-deploy/`](ghost-tunnel-deploy/) | One-command deployment of Ghost to Hetzner with no public SSH, only through a Cloudflare Tunnel. |
 | [`ai-conversations/`](ai-conversations/) | Raw exports of the AI conversations for both tasks. |
 
+## Time spent
+
+1 h 38 min in total for both tasks (analysis, planning, implementation, review and
+verification).
+
 ## Commit history
 
 - The first commit imports the template unmodified (upstream commit noted in the

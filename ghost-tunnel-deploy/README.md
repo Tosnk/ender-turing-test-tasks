@@ -113,6 +113,8 @@ Not verified (needs real accounts and money): an actual deploy on Hetzner and
 Cloudflare, the `cx23` server type in `nbg1`, the exact API token permissions,
 the tunnel, Cloudflare Access on SSH, and the closed ports from outside.
 
+Time spent: 1 h 38 min in total for both tasks (analysis, planning, implementation, review and verification).
+
 ## AI conversations
 
 Raw exports of the AI coding conversations are in [`ai-conversations/`](../ai-conversations/) at the repository root.
