@@ -222,3 +222,20 @@ def test_admin_cannot_delete_self(client: TestClient, db: Session) -> None:
     assert r.status_code == 403
 
     assert client.get(f"{API}/users/me", headers=headers).status_code == 200
+
+
+@pytest.mark.parametrize("field", ["role", "is_active"])
+def test_admin_update_rejects_null_for_required_field(
+    client: TestClient, db: Session, field: str
+) -> None:
+    _, admin_headers = make_user(client, db, Role.admin)
+    other, _ = make_user(client, db, Role.member)
+
+    r = client.patch(
+        f"{API}/users/{other.id}", headers=admin_headers, json={field: None}
+    )
+    assert r.status_code == 422
+
+    r = client.get(f"{API}/users/{other.id}", headers=admin_headers)
+    assert r.json()["role"] == "member"
+    assert r.json()["is_active"] is True
