@@ -7,6 +7,7 @@ set -euo pipefail
 
 tf init -input=false
 tf apply -input=false -auto-approve
+tf output
 
 blog_url="https://$BLOG_HOSTNAME"
 echo "Waiting for $blog_url (first boot installs Docker and starts Ghost; a few minutes)..."
