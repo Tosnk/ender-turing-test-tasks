@@ -159,6 +159,11 @@ export type PrivateUserCreate = {
 };
 
 /**
+ * Role
+ */
+export type Role = 'admin' | 'manager' | 'member';
+
+/**
  * Token
  */
 export type Token = {
@@ -199,10 +204,6 @@ export type UserCreate = {
      */
     is_active?: boolean;
     /**
-     * Is Superuser
-     */
-    is_superuser?: boolean;
-    /**
      * Full Name
      */
     full_name?: string | null;
@@ -210,6 +211,7 @@ export type UserCreate = {
      * Password
      */
     password: string;
+    role?: Role;
 };
 
 /**
@@ -225,10 +227,6 @@ export type UserPublic = {
      */
     is_active?: boolean;
     /**
-     * Is Superuser
-     */
-    is_superuser?: boolean;
-    /**
      * Full Name
      */
     full_name?: string | null;
@@ -236,10 +234,15 @@ export type UserPublic = {
      * Id
      */
     id: string;
+    role: Role;
     /**
      * Created At
      */
     created_at?: string | null;
+    /**
+     * Permissions
+     */
+    readonly permissions: Array<string>;
 };
 
 /**
@@ -272,10 +275,7 @@ export type UserUpdate = {
      * Is Active
      */
     is_active?: boolean | null;
-    /**
-     * Is Superuser
-     */
-    is_superuser?: boolean | null;
+    role?: Role | null;
     /**
      * Full Name
      */
@@ -340,6 +340,47 @@ export type ValidationError = {
     ctx?: {
         [key: string]: unknown;
     };
+};
+
+/**
+ * UserPublic
+ */
+export type UserPublicWritable = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+    /**
+     * Full Name
+     */
+    full_name?: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    role: Role;
+    /**
+     * Created At
+     */
+    created_at?: string | null;
+};
+
+/**
+ * UsersPublic
+ */
+export type UsersPublicWritable = {
+    /**
+     * Data
+     */
+    data: Array<UserPublicWritable>;
+    /**
+     * Count
+     */
+    count: number;
 };
 
 export type loginLoginAccessTokenData = {
