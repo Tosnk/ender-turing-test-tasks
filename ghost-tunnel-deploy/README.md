@@ -56,8 +56,14 @@ unchanged inputs Terraform changes nothing, and it never replaces the VM
 (`user_data` changes are ignored, because a new VM would lose the blog's data).
 If a run fails halfway, run it again; Terraform continues from its state.
 
+The flip side: edits to `terraform/compose.yml` or `cloud-init.yaml.tftpl` (for
+example a new Ghost image version) do not reach an existing VM on re-run. Apply
+them on the VM through the SSH tunnel (`/opt/ghost`), or destroy and deploy again.
+
 Terraform state, which holds the generated MySQL passwords and tunnel secret,
-stays in `terraform/` on your machine and is gitignored.
+stays in `terraform/` on your machine and is gitignored. The same secrets are
+also in the VM's `user_data`, which Hetzner keeps: anyone with access to the
+Hetzner project, or with a shell on the VM (metadata service), can read them.
 
 ## Access (admin, through the tunnel)
 
