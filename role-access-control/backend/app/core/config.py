@@ -64,6 +64,10 @@ class Settings(BaseSettings):
     EMAIL_TEST_USER: EmailStr = "test@example.com"
     FIRST_SUPERUSER: EmailStr
     FIRST_SUPERUSER_PASSWORD: str
+    # Demo accounts, created only when FASTAPI_ENV == "development"
+    DEMO_MANAGER_EMAIL: EmailStr = "manager@example.com"
+    DEMO_MEMBER_EMAIL: EmailStr = "member@example.com"
+    DEMO_PASSWORD: str = "demo-password"
 
     def _check_default_secret(self, var_name: str, value: str | None) -> None:
         if value == "changethis":

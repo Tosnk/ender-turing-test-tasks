@@ -32,3 +32,19 @@ def init_db(session: Session) -> None:
             role=Role.admin,
         )
         user = crud.create_user(session=session, user_create=user_in)
+
+    # Local development only: one demo account per non-admin role
+    # (the admin demo account is FIRST_SUPERUSER).
+    if settings.FASTAPI_ENV == "development":
+        demo_accounts = [
+            (settings.DEMO_MANAGER_EMAIL, Role.manager),
+            (settings.DEMO_MEMBER_EMAIL, Role.member),
+        ]
+        for email, role in demo_accounts:
+            if not crud.get_user_by_email(session=session, email=email):
+                crud.create_user(
+                    session=session,
+                    user_create=UserCreate(
+                        email=email, password=settings.DEMO_PASSWORD, role=role
+                    ),
+                )
