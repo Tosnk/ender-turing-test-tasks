@@ -112,7 +112,7 @@ Not verified / known limits:
 - No automated migration test; the demo member account was not used in the browser (the member
   UI was checked with a demoted manager).
 
-Time spent: TODO (filled in by the developer)
+Time spent: 1 h 38 min in total (analysis, spec and plan, implementation, review and verification).
 
 ## How to Use It
 

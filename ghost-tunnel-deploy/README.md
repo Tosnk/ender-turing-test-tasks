@@ -115,4 +115,4 @@ the tunnel, Cloudflare Access on SSH, and the closed ports from outside.
 
 ## AI conversations
 
-Raw exports of the AI coding conversations used for this task go in `ai-conversations/`.
+Raw exports of the AI coding conversations are in [`ai-conversations/`](../ai-conversations/) at the repository root.
