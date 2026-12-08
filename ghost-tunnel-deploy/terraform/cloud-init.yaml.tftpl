@@ -1,0 +1,30 @@
+#cloud-config
+# The VM is configured only here, at first boot. Nothing connects to it over SSH.
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+
+ssh_pwauth: false
+disable_root: true
+users:
+  - name: ops
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+
+write_files:
+  - path: /opt/ghost/compose.yml
+    permissions: "0644"
+    encoding: b64
+    content: ${compose_b64}
+  - path: /opt/ghost/.env
+    permissions: "0600"
+    encoding: b64
+    content: ${env_b64}
+
+runcmd:
+  - [systemctl, enable, --now, docker]
+  - [docker, compose, --project-directory, /opt/ghost, up, -d]
