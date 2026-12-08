@@ -113,6 +113,52 @@ list returned by `GET /api/v1/users/me`.
   `docker compose up -d --wait db mailpit && cd backend && uv run bash scripts/prestart.sh && uv run bash scripts/tests-start.sh`.
 - Playwright was run as in CI: `docker compose run --rm playwright bunx playwright test`.
 
+### Verification (2026-12-08)
+
+Verified by running:
+
+- Backend tests (CI command above): baseline on the untouched template 58 passed; after the
+  change **94 passed, 0 failed** (36 new in `backend/tests/api/routes/test_roles.py`), coverage 93%.
+- Playwright: baseline 62 passed; after the change **63 passed, 0 failed** ("Create a superuser"
+  now creates an admin via the role select; "All tabs are visible" now runs as a member, plus a new
+  check that admins do not see the Danger zone tab).
+- Frontend typecheck + build: `bun run build` inside the `backend` image build.
+- Migration on a populated DB (manual, `psql`): at `fe56fa70289e` inserted an active and an
+  inactive superuser and an active and an inactive regular user, each with an item →
+  `alembic upgrade head` gave admin/admin/member/member, no manager, `is_active` and items
+  unchanged, and the CHECK rejected an unknown role → set one user to manager →
+  `alembic downgrade -1` gave `is_superuser` true only for the two former admins (manager → false)
+  → `alembic upgrade head` again.
+- Demo accounts are created by `prestart.sh` with `FASTAPI_ENV=development`, re-running it creates
+  no duplicates, and `init_db` with `FASTAPI_ENV` unset created none.
+- Browser (in-app browser, local stack): admin sees Admin + Metrics, Add User, row actions on
+  others but not on their own row, no Danger zone; manager sees the users table with roles and
+  no Add User or row actions, and the metrics page; `curl -X PATCH /users/{id}` with the
+  manager's token → 403. Live revocation: with the manager's tab open on `/admin`, the admin
+  demoted them via the API; on the next refetch the tab showed the toast "The user doesn't have
+  enough privileges" and stayed signed in, the sidebar lost Admin/Metrics, and `/admin` and
+  `/metrics` redirected to `/`. After the admin deactivated them, the next request got 401 and
+  the tab returned to `/login`.
+
+Not verified / known limits:
+
+- `bun` is not installed on the host, so `bunx playwright test`, `bun run build` and
+  `scripts/generate-client.sh` were not run on the host. Their Docker equivalents were used, and
+  the client was regenerated with `openapi-ts` + biome inside the Playwright image.
+- The "refocus the tab" refetch was triggered by emulating a hidden → visible
+  `visibilitychange` in the page, because the browser pane could not be really hidden.
+- The 401 logout and 403 toast appear only after TanStack Query's default 3 retries (several
+  seconds). Retries were left unchanged.
+- The migration has no automated test; it was checked by hand as described above.
+- The demo member account was not used in the browser. The member UI was checked with the
+  demoted manager, who had become a member.
+- `PATCH /users/{id}` with an explicit `"role": null` or `"is_active": null` is not validated
+  and would most likely fail on the NOT NULL column with a 500 (`is_active: null` already
+  behaved this way in the template). Not tested.
+
+Time spent on implementation: about 25 minutes (2026-12-08 17:03–17:28 UTC), not counting the
+earlier spec, plan and review sessions.
+
 ## How to Use It
 
 Click the **Use this template** button at the top of this page to create a new repository.
